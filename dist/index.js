@@ -1,6 +1,6 @@
 import { effectiveContextWindow } from "./src/overrides.js";
 import { createCommandCodeModel } from "./src/model.js";
-import { fetchCommandCodeModels } from "./src/shared.js";
+import { DEFAULT_API_BASE, fetchCommandCodeModels } from "./src/shared.js";
 const PROVIDER_ID = "commandcode";
 export function createCommandCodeProvider(options = {}) {
     return {
@@ -65,7 +65,7 @@ const plugin = async () => {
                             providerID: PROVIDER_ID,
                             api: {
                                 id: PROVIDER_ID,
-                                url: "https://api.commandcode.ai/alpha/generate",
+                                url: options.baseURL ?? DEFAULT_API_BASE + "/alpha/generate",
                                 npm: "opencode-commandcode-provider",
                             },
                             name: model.name,
