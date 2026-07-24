@@ -1,5 +1,6 @@
 import type { Plugin } from "@opencode-ai/plugin"
 import type { ProviderV3 } from "@ai-sdk/provider"
+import { effectiveContextWindow } from "./src/overrides.ts"
 import { createCommandCodeModel } from "./src/model.ts"
 import { fetchCommandCodeModels } from "./src/shared.ts"
 import type { CommandCodeOptions } from "./src/shared.ts"
@@ -33,47 +34,78 @@ export const commandcode = createCommandCodeProvider
 
 const plugin: Plugin = async () => {
   return {
+    config: async (config) => {
+      const provider = config.provider?.[PROVIDER_ID]
+      if (!provider) return
+      const options = provider.options as CommandCodeOptions | undefined
+      const models = await fetchCommandCodeModels(options)
+      provider.models = Object.fromEntries(
+        models.map((model) => {
+          const contextWindow = effectiveContextWindow(model.id, model.contextWindow)
+          return [
+            model.id,
+            {
+              name: model.name,
+              reasoning: true,
+              temperature: true,
+              tool_call: true,
+              limit: {
+                context: contextWindow,
+                output: Math.min(model.maxOutputTokens, contextWindow),
+              },
+              modalities: {
+                input: ["text"],
+                output: ["text"],
+              },
+            },
+          ]
+        }),
+      )
+    },
     provider: {
       id: PROVIDER_ID,
       models: async (provider) => {
         const options = provider.options as CommandCodeOptions
         const models = await fetchCommandCodeModels(options)
         return Object.fromEntries(
-          models.map((model) => [
-            model.id,
-            {
-              id: model.id,
-              providerID: PROVIDER_ID,
-              api: {
-                id: PROVIDER_ID,
-                url: "https://api.commandcode.ai/alpha/generate",
-                npm: "opencode-commandcode-provider",
+          models.map((model) => {
+            const contextWindow = effectiveContextWindow(model.id, model.contextWindow)
+            return [
+              model.id,
+              {
+                id: model.id,
+                providerID: PROVIDER_ID,
+                api: {
+                  id: PROVIDER_ID,
+                  url: "https://api.commandcode.ai/alpha/generate",
+                  npm: "opencode-commandcode-provider",
+                },
+                name: model.name,
+                capabilities: {
+                  temperature: true,
+                  reasoning: true,
+                  attachment: false,
+                  toolcall: true,
+                  input: { text: true, audio: false, image: false, video: false, pdf: false },
+                  output: { text: true, audio: false, image: false, video: false, pdf: false },
+                  interleaved: true,
+                },
+                cost: {
+                  input: 0,
+                  output: 0,
+                  cache: { read: 0, write: 0 },
+                },
+                limit: {
+                  context: contextWindow,
+                  output: Math.min(model.maxOutputTokens, contextWindow),
+                },
+                status: "active",
+                options,
+                headers: {},
+                release_date: "2026-01-01",
               },
-              name: model.name,
-              capabilities: {
-                temperature: true,
-                reasoning: true,
-                attachment: false,
-                toolcall: true,
-                input: { text: true, audio: false, image: false, video: false, pdf: false },
-                output: { text: true, audio: false, image: false, video: false, pdf: false },
-                interleaved: true,
-              },
-              cost: {
-                input: 0,
-                output: 0,
-                cache: { read: 0, write: 0 },
-              },
-              limit: {
-                context: model.contextWindow,
-                output: model.maxOutputTokens,
-              },
-              status: "active",
-              options,
-              headers: {},
-              release_date: "2026-01-01",
-            },
-          ]),
+            ]
+          }),
         )
       },
     },

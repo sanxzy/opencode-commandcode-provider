@@ -6,6 +6,7 @@ import type {
   LanguageModelV3Usage,
   LanguageModelV3FinishReason,
 } from "@ai-sdk/provider"
+import { contextOverrideFor } from "./overrides.ts"
 import {
   COMMAND_CODE_CLI_VERSION,
   apiBase,
@@ -279,7 +280,7 @@ function buildRequestBody(model: CommandCodeModel, opts: LanguageModelV3CallOpti
     skills: null,
     params: {
       model: model.id,
-      messages: convertPrompt(opts.prompt),
+      messages: convertPrompt(opts.prompt, model.id),
       tools: convertTools(opts.tools),
       system: extractSystemPrompt(opts.prompt),
       max_tokens: Math.min(opts.maxOutputTokens ?? model.maxOutputTokens, model.maxOutputTokens),
@@ -290,8 +291,8 @@ function buildRequestBody(model: CommandCodeModel, opts: LanguageModelV3CallOpti
   }
 }
 
-function convertPrompt(prompt: LanguageModelV3CallOptions["prompt"]): unknown[] {
-  return prompt.filter((message) => message.role !== "system").map((message) => {
+function convertPrompt(prompt: LanguageModelV3CallOptions["prompt"], modelID: string): unknown[] {
+  const messages = prompt.filter((message) => message.role !== "system").map((message) => {
     if (message.role === "user") {
       return {
         role: "user",
@@ -320,6 +321,55 @@ function convertPrompt(prompt: LanguageModelV3CallOptions["prompt"]): unknown[] 
     }
     return { role: "tool", content }
   })
+
+  const override = contextOverrideFor(modelID)
+  if (override) {
+    const budgetChars = override * 4
+    let remaining = budgetChars
+    const kept: unknown[] = []
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const message = messages[i]
+      const length = messageLength(message)
+      if (length >= remaining) {
+        const trimmed = trimMessage(message, remaining)
+        if (trimmed) kept.unshift(trimmed)
+        break
+      }
+      remaining -= length
+      kept.unshift(message)
+    }
+    return kept
+  }
+
+  return messages
+}
+
+function messageLength(message: unknown): number {
+  return JSON.stringify(message ?? "").length
+}
+
+function trimMessage(message: unknown, budgetChars: number): unknown | undefined {
+  if (!isRecord(message)) return message
+  const content = message.content
+  if (!Array.isArray(content)) return message
+  const parts = [...content]
+  let remaining = budgetChars
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const part = parts[i]
+    if (!isRecord(part)) continue
+    const text = typeof part.text === "string" ? part.text : typeof part.value === "string" ? part.value : undefined
+    if (text === undefined) continue
+    if (text.length <= remaining) {
+      remaining -= text.length
+    } else if (remaining > 0) {
+      part.text = text.slice(text.length - remaining)
+      remaining = 0
+    } else {
+      return undefined
+    }
+  }
+  message.content = parts
+  return message
 }
 
 function convertTools(tools: LanguageModelV3CallOptions["tools"]): unknown[] {
