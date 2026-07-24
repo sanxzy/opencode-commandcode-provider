@@ -78,7 +78,7 @@ const plugin: Plugin = async () => {
                 api: {
                   id: PROVIDER_ID,
                   url: `${apiBase(options)}/alpha/generate`,
-                  npm: "opencode-commandcode-provider",
+                  npm: "@xzy-ai/opencode-commandcode-provider",
                 },
                 name: model.name,
                 capabilities: {
