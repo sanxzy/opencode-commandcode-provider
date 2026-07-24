@@ -45,8 +45,6 @@ export function resolveApiKey(options: CommandCodeOptions = {}): string | undefi
 
   const paths = [
     join(homedir(), ".commandcode", "auth.json"),
-    join(homedir(), ".omp", "agent", "auth.json"),
-    join(homedir(), ".pi", "agent", "auth.json"),
   ]
 
   for (const path of paths) {
