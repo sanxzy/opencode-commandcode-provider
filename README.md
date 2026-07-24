@@ -30,8 +30,6 @@ Authenticate with one of:
 - `COMMANDCODE_API_KEY`
 - `provider.commandcode.options.apiKey`
 - `~/.commandcode/auth.json`
-- `~/.omp/agent/auth.json`
-- `~/.pi/agent/auth.json`
 
 Optional environment variables:
 
