@@ -25,12 +25,6 @@ Add the plugin and provider to your `opencode.json`:
 }
 ```
 
-Authenticate with one of:
-
-- `COMMANDCODE_API_KEY`
-- `provider.commandcode.options.apiKey`
-- `~/.commandcode/auth.json`
-
 Optional environment variables:
 
 - `COMMANDCODE_API_BASE`
