@@ -1,5 +1,5 @@
 {
-  "name": "opencode-commandcode-provider",
+  "name": "@xzy-ai/opencode-commandcode-provider",
   "version": "0.1.1",
   "description": "Command Code provider plugin for opencode.",
   "type": "module",
