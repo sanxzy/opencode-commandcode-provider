@@ -1,0 +1,24 @@
+{
+  "name": "opencode-commandcode-provider",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "latest",
+    "@opencode-ai/plugin": "1.18.4"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "typescript": "^5"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
