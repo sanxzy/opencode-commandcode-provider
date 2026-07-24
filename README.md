@@ -18,8 +18,7 @@ Add the plugin and provider to your `opencode.json`:
   "plugin": ["@xzy-ai/opencode-commandcode-provider"],
   "provider": {
     "commandcode": {
-      "npm": "@xzy-ai/opencode-commandcode-provider",
-      "models": {}
+      "npm": "@xzy-ai/opencode-commandcode-provider"
     }
   }
 }
