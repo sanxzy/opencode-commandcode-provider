@@ -1,9 +1,9 @@
 import type { Plugin } from "@opencode-ai/plugin"
 import type { ProviderV3 } from "@ai-sdk/provider"
-import { effectiveContextWindow } from "./src/overrides.ts"
-import { createCommandCodeModel } from "./src/model.ts"
-import { fetchCommandCodeModels } from "./src/shared.ts"
-import type { CommandCodeOptions } from "./src/shared.ts"
+import { effectiveContextWindow } from "./src/overrides.js"
+import { createCommandCodeModel } from "./src/model.js"
+import { fetchCommandCodeModels } from "./src/shared.js"
+import type { CommandCodeOptions } from "./src/shared.js"
 
 const PROVIDER_ID = "commandcode"
 

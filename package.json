@@ -1,12 +1,31 @@
 {
   "name": "opencode-commandcode-provider",
   "version": "0.1.0",
+  "description": "Command Code provider plugin for opencode.",
   "type": "module",
-  "private": true,
-  "main": "./index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "commandcode",
+    "ai-sdk",
+    "provider"
+  ],
+  "license": "MIT",
+  "author": "Budisantoso",
+  "sideEffects": false,
   "dependencies": {
     "@ai-sdk/provider": "latest",
     "@opencode-ai/plugin": "1.18.4"
@@ -19,6 +38,8 @@
     "typescript": "^5"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   }
 }

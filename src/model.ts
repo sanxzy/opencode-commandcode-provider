@@ -6,7 +6,7 @@ import type {
   LanguageModelV3Usage,
   LanguageModelV3FinishReason,
 } from "@ai-sdk/provider"
-import { contextOverrideFor } from "./overrides.ts"
+import { contextOverrideFor } from "./overrides.js"
 import {
   COMMAND_CODE_CLI_VERSION,
   apiBase,
@@ -15,8 +15,8 @@ import {
   parseSseLine,
   resolveApiKey,
   usageFrom,
-} from "./shared.ts"
-import type { CommandCodeModel, CommandCodeOptions } from "./shared.ts"
+} from "./shared.js"
+import type { CommandCodeModel, CommandCodeOptions } from "./shared.js"
 
 type CCEvent = Record<string, unknown> & {
   type?: string
